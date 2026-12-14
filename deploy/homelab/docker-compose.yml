@@ -4,7 +4,7 @@
 # Roll back by pointing it at an older tag (commit with a message containing [skip ci]).
 services:
   cli-proxy-api:
-    image: ghcr.io/eduagarcia/cliproxyapi:v8.1.25-hl.ece3cfea
+    image: ghcr.io/eduagarcia/cliproxyapi:v8.1.26-hl.9268f71d
     container_name: cli-proxy-api
     restart: unless-stopped
     environment:
