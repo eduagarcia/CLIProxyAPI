@@ -34,4 +34,7 @@ ENV TZ=Asia/Shanghai
 
 RUN cp /usr/share/zoneinfo/${TZ} /etc/localtime && echo "${TZ}" > /etc/timezone
 
+# homelab fork: keep the old /v0/management paths T3 Code still calls (server_management_v0_compat.go)
+ENV HOMELAB_MANAGEMENT_V0_COMPAT=1
+
 CMD ["./CLIProxyAPI"]

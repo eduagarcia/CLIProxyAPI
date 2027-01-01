@@ -3,7 +3,7 @@
 This fork runs CLIProxyAPI on Eduardo's homelab (`docker-nas`, 192.168.1.16, CT 103 on Proxmox NAS).
 Upstream is `router-for-me/CLIProxyAPI`; this repo follows its **release tags** automatically.
 
-The full runbook (architecture, troubleshooting, accounts, NPM/OPNsense) lives in the homelab docs folder on Eduardo's PC: `/mnt/workspace/homelab/cliproxyapi.md`.
+The full runbook (architecture, troubleshooting, accounts, NPM/OPNsense) lives in the homelab docs folder on Eduardo's PC: `/mnt/workspace/homelab/docs/cliproxyapi.md`.
 
 ## Branches
 
@@ -28,6 +28,11 @@ Any failure opens an issue in this repo and deploys nothing; production keeps th
 
 Secrets: `HOMELAB_PUSH_TOKEN` (fine-grained PAT for this repo with Contents, Workflows and Issues write; `GITHUB_TOKEN` can't push upstream's workflow changes) and `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`).
 Upstream's own workflows (release, Docker Hub, PR guards) are disabled in this fork's Actions settings.
+
+## Our patches
+
+- **Old management paths** (2027-01-01): upstream v8.2.0 retired `/v0/management/...` (PR #9463), but T3 Code's CLIProxy hub (Usage → Limits) and the Waybar CodexBar plugin still call three of them. `internal/api/server_management_v0_compat.go` serves `GET auth-files`, `GET auth-files/models` and `POST api-call` with the same handlers as `/v8/management`, when `HOMELAB_MANAGEMENT_V0_COMPAT=1` (set in the `Dockerfile`; off in tests, so upstream's tests stay unchanged). One line in `server_management.go` calls it. Remove it once T3 Code and the plugin use `/v8/management`.
+- `server_management_v0_compat_test.go` is part of the gate: it fails the update, before any deploy, when a management path our clients use is gone.
 
 ## Common operations
 

@@ -41,6 +41,7 @@ func (s *Server) registerManagementRoutes() {
 		mgmt.DELETE("/plugins/:id/quota", s.mgmt.ResetPluginQuota)
 		mgmt.POST("/plugins/:id/quota/reset", s.mgmt.ResetPluginQuota)
 	}
+	s.registerManagementV0CompatRoutes(mgmt) // homelab fork: old paths T3 Code still calls
 	if s.pluginHost != nil {
 		s.pluginHost.UpdateReservedManagementRoutes(s.reservedManagementRouteKeys())
 	}
