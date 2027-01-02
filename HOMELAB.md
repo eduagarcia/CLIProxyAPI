@@ -34,6 +34,8 @@ Upstream's own workflows (release, Docker Hub, PR guards) are disabled in this f
 - **Old management paths** (2027-01-01): upstream v8.2.0 retired `/v0/management/...` (PR #9463), but T3 Code's CLIProxy hub (Usage → Limits) and the Waybar CodexBar plugin still call three of them. `internal/api/server_management_v0_compat.go` serves `GET auth-files`, `GET auth-files/models` and `POST api-call` with the same handlers as `/v8/management`, when `HOMELAB_MANAGEMENT_V0_COMPAT=1` (set in the `Dockerfile`; off in tests, so upstream's tests stay unchanged). One line in `server_management.go` calls it. Remove it once T3 Code and the plugin use `/v8/management`.
 - `server_management_v0_compat_test.go` is part of the gate: it fails the update, before any deploy, when a management path our clients use is gone.
 
+- **Message ID copied, not sliced** (2027-01-02): since v8.1.44 the Claude continuity history kept each request's whole body (about 1 MB) alive through its `previous_message_id`; the proxy reached 3.8 GB and stalled docker-nas. One `strings.Clone` in `claude_executor_diagnostics.go`, the same line as upstream PR #9479 (issue #9478), so it merges clean once upstream has it. `claude_previous_id_retention_homelab_test.go` is part of the gate and fails if the bodies are retained again; keep it.
+
 ## Common operations
 
 ```bash
