@@ -4,7 +4,7 @@
 # Roll back by pointing it at an older tag (commit with a message containing [skip ci]).
 services:
   cli-proxy-api:
-    image: ghcr.io/eduagarcia/cliproxyapi:v8.2.0-hl.a2832f17
+    image: ghcr.io/eduagarcia/cliproxyapi:v8.2.1-hl.26c5d862
     container_name: cli-proxy-api
     restart: unless-stopped
     # A leak took it to 9 GB on 2027-01-02 and stalled all of docker-nas (normal peak: under 1 GB).
