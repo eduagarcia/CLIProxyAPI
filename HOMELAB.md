@@ -34,7 +34,7 @@ Upstream's own workflows (release, Docker Hub, PR guards) are disabled in this f
 - **Old management paths** (2027-01-01): upstream v8.2.0 retired `/v0/management/...` (PR #9463), but T3 Code's CLIProxy hub (Usage → Limits) and the Waybar CodexBar plugin still call three of them. `internal/api/server_management_v0_compat.go` serves `GET auth-files`, `GET auth-files/models` and `POST api-call` with the same handlers as `/v8/management`, when `HOMELAB_MANAGEMENT_V0_COMPAT=1` (set in the `Dockerfile`; off in tests, so upstream's tests stay unchanged). One line in `server_management.go` calls it. Remove it once T3 Code and the plugin use `/v8/management`.
 - `server_management_v0_compat_test.go` is part of the gate: it fails the update, before any deploy, when a management path our clients use is gone.
 
-- **Message ID copied, not sliced** (2027-01-02): since v8.1.44 the Claude continuity history kept each request's whole body (about 1 MB) alive through its `previous_message_id`; the proxy reached 3.8 GB and stalled docker-nas. One `strings.Clone` in `claude_executor_diagnostics.go`, the same line as upstream PR #9479 (issue #9478), so it merges clean once upstream has it. `claude_previous_id_retention_homelab_test.go` is part of the gate and fails if the bodies are retained again; keep it.
+- **Message ID copied, not sliced** (2027-01-02): since v8.1.44 the Claude continuity history kept each request's whole body (about 1 MB) alive through its `previous_message_id`; the proxy reached 9 GB and stalled docker-nas. One `strings.Clone` in `claude_executor_diagnostics.go`, the same line as upstream PR #9479 (issue #9478), so it merges clean once upstream has it. `claude_previous_id_retention_homelab_test.go` is part of the gate and fails if the bodies are retained again; keep it.
 
 ## Common operations
 
@@ -56,6 +56,7 @@ To stop following upstream for a while, disable the workflow: `gh workflow disab
 ## Runtime on the NAS
 
 - Portainer stack `cliproxyapi` on `https://192.168.1.16:9443`, from this repo (`homelab` branch, `deploy/homelab/docker-compose.yml`), GitOps polling every 5 minutes.
+- Memory: capped at 4 GB, `GOMEMLIMIT` 3 GiB (since 2027-01-02; normal peak under 1 GB). If it gets killed there, it is leaking: runbook, "Its memory keeps growing".
 - Deploy watchdog: `/usr/local/bin/cliproxy-watchdog.sh` in the LXC, run every 15 min by `/etc/cron.d/cliproxy-watchdog`. If the running image still differs from `deploy/homelab/docker-compose.yml` 20 min after that file changed, it forces a Portainer git redeploy (with image pull). Log: `/var/log/cliproxy-watchdog.log` (only written on drift or errors).
 - Data on `/mnt/nas_app/cliproxyapi/`: `config.yaml` (client API keys, management key), `auths/` (OAuth tokens of the logged-in accounts), `logs/`, `plugins/`. None of it is in git.
 - API: `https://cliproxy.home.eduagarcia.com` (Nginx Proxy Manager, wildcard cert) or `http://192.168.1.16:8317`. Management panel: `/management.html`. Only reachable from the homelab LAN or Tailscale (devices on the ISP modem Wi-Fi need Tailscale on).

@@ -7,8 +7,13 @@ services:
     image: ghcr.io/eduagarcia/cliproxyapi:v8.2.0-hl.a2832f17
     container_name: cli-proxy-api
     restart: unless-stopped
+    # A leak took it to 9 GB on 2027-01-02 and stalled all of docker-nas (normal peak: under 1 GB).
+    # Past the cap Docker restarts it in seconds and the second copy covers; Go cleans up harder from GOMEMLIMIT on.
+    mem_limit: 4g
+    memswap_limit: 4g
     environment:
       TZ: America/Sao_Paulo
+      GOMEMLIMIT: 3GiB
     ports:
       - "8317:8317"   # API + management panel (/management.html)
       # OAuth callback ports, only used while logging in an account (`--*-login`)
